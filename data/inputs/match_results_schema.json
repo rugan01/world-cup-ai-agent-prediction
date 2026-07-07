@@ -1,0 +1,110 @@
+{
+  "description": "Schema for official 2026 FIFA World Cup match-result ingestion. Keep actual results sourced from FIFA official match pages.",
+  "publication_gate": "Final publication cannot happen until this data is refreshed after the Round of 16 is complete.",
+  "fields": [
+    {
+      "name": "match_id",
+      "type": "string",
+      "required": true,
+      "note": "FIFA official match identifier if available; otherwise stable local ID with source_url."
+    },
+    {
+      "name": "stage",
+      "type": "enum",
+      "required": true,
+      "allowed_values": [
+        "round_of_16",
+        "quarter_final",
+        "semi_final",
+        "third_place",
+        "final",
+        "group"
+      ]
+    },
+    {
+      "name": "match_date_local",
+      "type": "date",
+      "required": true,
+      "format": "YYYY-MM-DD"
+    },
+    {
+      "name": "kickoff_time_local",
+      "type": "string",
+      "required": false,
+      "format": "HH:MM timezone"
+    },
+    {
+      "name": "home_team",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "away_team",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "home_score_ft",
+      "type": "integer",
+      "required": false
+    },
+    {
+      "name": "away_score_ft",
+      "type": "integer",
+      "required": false
+    },
+    {
+      "name": "home_score_aet",
+      "type": "integer",
+      "required": false
+    },
+    {
+      "name": "away_score_aet",
+      "type": "integer",
+      "required": false
+    },
+    {
+      "name": "home_penalties",
+      "type": "integer",
+      "required": false
+    },
+    {
+      "name": "away_penalties",
+      "type": "integer",
+      "required": false
+    },
+    {
+      "name": "winner",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "allowed_values": [
+        "scheduled",
+        "live",
+        "final",
+        "postponed",
+        "cancelled"
+      ]
+    },
+    {
+      "name": "source_url",
+      "type": "url",
+      "required": true
+    },
+    {
+      "name": "accessed_at",
+      "type": "datetime",
+      "required": true,
+      "format": "ISO-8601"
+    },
+    {
+      "name": "notes",
+      "type": "string",
+      "required": false
+    }
+  ]
+}

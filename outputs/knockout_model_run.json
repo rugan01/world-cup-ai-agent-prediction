@@ -3,42 +3,52 @@
   "seed": 20260708,
   "teams": 8,
   "matches": 7,
-  "generated_at_utc": "2026-07-08T01:47:25+00:00",
+  "generated_at_utc": "2026-07-08T12:20:40+00:00",
   "variants": {
     "baseline": {
       "simulations": 100000,
       "seed": 20260708,
       "teams": 8,
       "matches": 7,
-      "generated_at_utc": "2026-07-08T01:47:24+00:00"
+      "generated_at_utc": "2026-07-08T12:20:39+00:00"
     },
     "recent_form": {
       "simulations": 100000,
       "seed": 20260708,
       "teams": 8,
       "matches": 7,
-      "generated_at_utc": "2026-07-08T01:47:25+00:00"
+      "generated_at_utc": "2026-07-08T12:20:39+00:00"
     },
     "recent_form_plus_player_availability": {
       "simulations": 100000,
       "seed": 20260708,
       "teams": 8,
       "matches": 7,
-      "generated_at_utc": "2026-07-08T01:47:25+00:00"
+      "generated_at_utc": "2026-07-08T12:20:40+00:00"
     }
   },
   "recent_form_elo_adjustments": {
     "Norway": 15.5,
-    "England": 22.6,
-    "Switzerland": 16.6,
-    "Belgium": 23.0,
-    "Morocco": 20.2,
-    "France": 27.7,
+    "Spain": 23.7,
     "Argentina": 30.5,
-    "Spain": 23.7
+    "Belgium": 23.0,
+    "England": 22.6,
+    "Morocco": 20.2,
+    "Switzerland": 16.6,
+    "France": 27.7
   },
   "player_elo_adjustments": {
     "England": -8.0
+  },
+  "eliminated_team_probabilities_pct": {
+    "Brazil": 0.0,
+    "Canada": 0.0,
+    "Colombia": 0.0,
+    "Egypt": 0.0,
+    "Mexico": 0.0,
+    "Paraguay": 0.0,
+    "Portugal": 0.0,
+    "USA": 0.0
   },
   "bracket_source": "/Users/rugan/Documents/New project/Public Profile/World Cup AI Prediction/data/inputs/quarter_final_matchups.csv",
   "bracket_status": "official_or_user_filled",

@@ -93,8 +93,10 @@ information.
 
 The Round of 16 bracket was verified on 8 July 2026. The 100,000 run gives
 Argentina 31.28%, Spain 28.98%, France 21.52% and England 11.73% to win the title.
-Polymarket and Kalshi instead place France near 34%. The disagreement is retained
-as an independent diagnostic rather than used to tune the model.
+The normalized Polymarket snapshot instead places France at 32.98%. Kalshi was
+excluded because its official API reported no usable volume and zero liquidity.
+The disagreement is retained as an independent diagnostic rather than used to
+tune the model.
 
 See `prediction-results.md`, `outputs/market_comparison.csv` and the carousel for
 the complete dated readout.

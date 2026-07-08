@@ -50,7 +50,7 @@ Three variants are run with the same seed:
 
 ## Independent benchmarks
 
-Polymarket and Kalshi prices were captured after the bracket was complete. They do not enter the model. Their disagreement with the model is reported rather than tuned away.
+Polymarket bid and ask prices were captured after the bracket was complete, converted to midpoints and normalized across the eight remaining teams. They do not enter the model. Kalshi was checked through its official API but excluded because the contracts failed the stated volume and liquidity gate. The external disagreement is reported rather than tuned away.
 
 Social discussion was sampled to surface questions about form, injuries, tactics and confidence. It receives no numerical weight.
 

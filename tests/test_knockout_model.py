@@ -109,6 +109,7 @@ class KnockoutModelTests(unittest.TestCase):
 
     def test_publication_bracket_contains_only_quarterfinalists(self):
         root = Path(__file__).resolve().parents[1]
+        eliminated = km.validate_publication_inputs(root)
         bracket = km.load_knockout_bracket(root / "data" / "inputs" / "quarter_final_matchups.csv")
         self.assertEqual(
             set(km.teams_in_bracket(bracket)),
@@ -116,6 +117,17 @@ class KnockoutModelTests(unittest.TestCase):
         )
         self.assertNotIn("Portugal", km.teams_in_bracket(bracket))
         self.assertNotIn("Colombia", km.teams_in_bracket(bracket))
+        self.assertIn("Portugal", eliminated)
+        self.assertIn("Colombia", eliminated)
+
+    def test_publication_outputs_exclude_eliminated_teams_and_conserve_mass(self):
+        root = Path(__file__).resolve().parents[1]
+        eliminated = km.validate_publication_inputs(root)
+        bracket = km.load_knockout_bracket(root / "data" / "inputs" / "quarter_final_matchups.csv")
+        strengths = km.complete_strengths(root, bracket)
+        rows, _ = km.run_simulation(bracket, strengths, simulations=4000, seed=7)
+        km.validate_output_probabilities(rows, eliminated)
+        self.assertTrue(set(eliminated).isdisjoint({row["team"] for row in rows}))
 
 
 if __name__ == "__main__":

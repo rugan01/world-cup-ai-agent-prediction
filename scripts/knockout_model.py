@@ -95,6 +95,44 @@ def _completed_winners(round_of_16_results: Path) -> Dict[str, str]:
     return winners
 
 
+def validate_publication_inputs(project_root: Path) -> List[str]:
+    """Validate the completed Round of 16 and winner-derived QF bracket."""
+    result_rows = read_csv_rows(project_root / "data" / "inputs" / "round_of_16_results.csv")
+    if len(result_rows) != 8:
+        raise ValueError(f"Publication gate requires 8 Round-of-16 rows, found {len(result_rows)}")
+    winners = []
+    eliminated = []
+    match_ids = set()
+    for row in result_rows:
+        match_id = clean(row.get("match_id"))
+        home = clean(row.get("home_team"))
+        away = clean(row.get("away_team"))
+        winner = clean(row.get("winner"))
+        status = clean(row.get("status")).lower()
+        if not match_id or match_id in match_ids:
+            raise ValueError(f"Invalid or duplicate Round-of-16 match id: {match_id!r}")
+        if status != "final":
+            raise ValueError(f"Round-of-16 match {match_id} is not final")
+        if winner not in {home, away}:
+            raise ValueError(f"Round-of-16 match {match_id} has invalid winner {winner!r}")
+        match_ids.add(match_id)
+        winners.append(winner)
+        eliminated.append(away if winner == home else home)
+    if len(set(winners)) != 8:
+        raise ValueError("Round-of-16 winners must be eight unique teams")
+
+    qf_rows = read_csv_rows(project_root / "data" / "inputs" / "quarter_final_matchups.csv")
+    if len(qf_rows) != 4:
+        raise ValueError(f"Publication gate requires 4 quarter-finals, found {len(qf_rows)}")
+    qf_teams = [clean(row.get(side)) for row in qf_rows for side in ("team_1", "team_2")]
+    if len(set(qf_teams)) != 8 or set(qf_teams) != set(winners):
+        raise ValueError("Quarter-final teams must exactly equal the eight verified Round-of-16 winners")
+    stale = set(qf_teams) & set(eliminated)
+    if stale:
+        raise ValueError(f"Eliminated teams present in quarter-final bracket: {sorted(stale)}")
+    return sorted(eliminated)
+
+
 def load_knockout_bracket(path: Path, extra_matches: Optional[Sequence[MatchSpec]] = None) -> List[MatchSpec]:
     """Load quarter-final or generic knockout matchups.
 
@@ -472,6 +510,25 @@ def round_sums(rows: Sequence[Mapping[str, str]]) -> Dict[str, float]:
     }
 
 
+def validate_output_probabilities(rows: Sequence[Mapping[str, str]], eliminated_teams: Iterable[str]) -> None:
+    if len(rows) != 8:
+        raise ValueError(f"Quarter-final output must contain 8 teams, found {len(rows)}")
+    output_teams = {clean(row.get("team")) for row in rows}
+    stale = output_teams & set(eliminated_teams)
+    if stale:
+        raise ValueError(f"Eliminated teams received model output: {sorted(stale)}")
+    for row in rows:
+        for column in ("reach_qf_pct", "reach_sf_pct", "reach_final_pct", "champion_pct"):
+            value = float(row[column])
+            if not 0.0 <= value <= 100.0:
+                raise ValueError(f"Invalid {column} for {row['team']}: {value}")
+    expected = {"reach_qf_pct": 800.0, "reach_sf_pct": 400.0, "reach_final_pct": 200.0, "champion_pct": 100.0}
+    sums = round_sums(rows)
+    for column, target in expected.items():
+        if abs(sums[column] - target) > 0.1:
+            raise ValueError(f"Probability mass check failed for {column}: {sums[column]} vs {target}")
+
+
 def write_markdown(path: Path, rows: Sequence[Mapping[str, str]], metadata: Mapping[str, object], bracket_source: Path, bracket_status: str) -> None:
     sums = round_sums(rows)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -534,6 +591,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     project_root = args.project_root.resolve()
     bracket, bracket_source, bracket_status = load_bracket_from_framework(project_root)
+    eliminated_teams = validate_publication_inputs(project_root) if "provisional" not in bracket_status else []
     baseline_strengths = complete_strengths(project_root, bracket)
     form_adjustment = recent_form_adjustments(
         project_root / "data" / "raw" / "international_results.csv",
@@ -552,6 +610,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     rows, metadata = run_simulation(
         bracket, full_strengths, simulations=args.simulations, seed=args.seed
     )
+    for variant_rows in (baseline_rows, form_rows, rows):
+        validate_output_probabilities(variant_rows, eliminated_teams)
     out_dir = project_root / "outputs"
     write_csv(out_dir / "knockout_probabilities.csv", rows)
     write_csv(out_dir / "baseline_probabilities.csv", baseline_rows)
@@ -579,6 +639,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     }
     metadata["recent_form_elo_adjustments"] = form_adjustment
     metadata["player_elo_adjustments"] = player_adjustment
+    metadata["eliminated_team_probabilities_pct"] = {team: 0.0 for team in eliminated_teams}
     write_run_metadata(out_dir / "knockout_model_run.json", metadata, bracket, bracket_source, bracket_status)
     print(f"Wrote {out_dir / 'knockout_probabilities.csv'}")
     print(f"Wrote {out_dir / 'knockout_model_results.md'}")

@@ -23,18 +23,22 @@ def main() -> int:
     for team, model_probability in sorted(model.items(), key=lambda item: item[1], reverse=True):
         poly = markets[team].get("Polymarket")
         kalshi = markets[team].get("Kalshi")
-        consensus = sum(v for v in (poly, kalshi) if v is not None) / len([v for v in (poly, kalshi) if v is not None])
+        available = {name: value for name, value in (("Polymarket", poly), ("Kalshi", kalshi)) if value is not None}
+        if not available:
+            raise ValueError(f"No verified market benchmark for {team}")
+        consensus = sum(available.values()) / len(available)
         output.append({
             "team": team,
             "model_pct": f"{model_probability:.2f}",
             "polymarket_pct": f"{poly:.2f}" if poly is not None else "",
             "kalshi_pct": f"{kalshi:.2f}" if kalshi is not None else "",
-            "market_average_pct": f"{consensus:.2f}",
-            "model_minus_market_pp": f"{model_probability - consensus:.2f}",
+            "benchmark_pct": f"{consensus:.2f}",
+            "benchmark_platforms": ";".join(available),
+            "model_minus_benchmark_pp": f"{model_probability - consensus:.2f}",
         })
     path = ROOT / "outputs" / "market_comparison.csv"
     with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=output[0].keys())
+        writer = csv.DictWriter(handle, fieldnames=output[0].keys(), lineterminator="\n")
         writer.writeheader()
         writer.writerows(output)
     print(f"Wrote {path}")

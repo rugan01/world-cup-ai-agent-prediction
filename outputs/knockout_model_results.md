@@ -1,6 +1,6 @@
 # Transparent World Cup knockout model results
 
-Generated at UTC: 2026-07-08T01:47:25+00:00
+Generated at UTC: 2026-07-08T12:20:40+00:00
 
 Simulations: 100,000; random seed: `20260708`.
 

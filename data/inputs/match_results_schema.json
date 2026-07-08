@@ -1,7 +1,12 @@
 {
   "description": "Schema for official 2026 FIFA World Cup match-result ingestion. Keep actual results sourced from FIFA official match pages.",
-  "publication_gate": "Final publication cannot happen until this data is refreshed after the Round of 16 is complete.",
+  "publication_gate": "Final publication requires eight final Round-of-16 rows, FIFA verification, independent corroboration, and quarterfinal teams that exactly equal the verified winners.",
   "fields": [
+    {
+      "name": "fifa_match_number",
+      "type": "integer",
+      "required": true
+    },
     {
       "name": "match_id",
       "type": "string",
@@ -31,7 +36,12 @@
       "name": "kickoff_time_local",
       "type": "string",
       "required": false,
-      "format": "HH:MM timezone"
+      "format": "HH:MM"
+    },
+    {
+      "name": "kickoff_timezone",
+      "type": "IANA timezone",
+      "required": true
     },
     {
       "name": "home_team",
@@ -92,6 +102,11 @@
     },
     {
       "name": "source_url",
+      "type": "url",
+      "required": true
+    },
+    {
+      "name": "corroborating_source_url",
       "type": "url",
       "required": true
     },

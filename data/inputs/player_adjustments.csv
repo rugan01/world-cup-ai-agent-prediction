@@ -1,2 +1,2 @@
 team,player,status,elo_adjustment,source_url,accessed_at,rationale
-England,Jarell Quansah,suspended,-8,https://www.englandfootball.com/articles/2026/Jul/06/england-fixture-details-knockout-stage-20260706,2026-07-08T12:30:00+05:30,Confirmed red card suspension; deliberately bounded team level adjustment
+England,Jarell Quansah,suspended_pending_any_appeal,-8,https://www.englandfootball.com/articles/2026/Jul/06/england-fixture-details-knockout-stage-20260706,2026-07-08T17:31:15+05:30,England officially confirms the red card; ITV reports the automatic quarterfinal suspension and that an appeal was only under consideration at cutoff; deliberately bounded team level adjustment

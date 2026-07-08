@@ -100,7 +100,6 @@ See `prediction-results.md`, `outputs/market_comparison.csv` and the carousel fo
 the complete dated readout.
 
 - [Final LinkedIn carousel PDF](carousel/FIFA-World-Cup-AI-Agent-Model-Quarterfinals.pdf)
-- [Editable carousel PowerPoint](carousel/FIFA-World-Cup-AI-Agent-Model-Quarterfinals.pptx)
 - [Full model probabilities](outputs/knockout_probabilities.csv)
 - [Model versus market comparison](outputs/market_comparison.csv)
 

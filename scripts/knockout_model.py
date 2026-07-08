@@ -182,7 +182,11 @@ def validate_bracket(bracket: Sequence[MatchSpec], strengths: Mapping[str, TeamS
         raise ValueError("Bracket has no final")
 
 
-def derive_strengths_from_history(results_csv: Path, selected_teams: Iterable[str]) -> Dict[str, TeamStrength]:
+def derive_strengths_from_history(
+    results_csv: Path,
+    selected_teams: Iterable[str],
+    cutoff_date: str = "2026-07-07",
+) -> Dict[str, TeamStrength]:
     """Derive an Elo-ish baseline and simple goal strengths from open match results.
 
     This is a fallback when a dated World Football Elo snapshot has not yet been
@@ -191,12 +195,13 @@ def derive_strengths_from_history(results_csv: Path, selected_teams: Iterable[st
     """
     wanted = set(selected_teams)
     ratings = defaultdict(lambda: 1500.0)
-    gf = defaultdict(float)
-    ga = defaultdict(float)
-    games = defaultdict(float)
+    recent_goals: Dict[str, List[Tuple[str, float, float]]] = defaultdict(list)
     rows = read_csv_rows(results_csv)
     rows.sort(key=lambda r: clean(r.get("date")))
     for row in rows:
+        match_date = clean(row.get("date"))
+        if not match_date or match_date > cutoff_date:
+            continue
         home = clean(row.get("home_team"))
         away = clean(row.get("away_team"))
         if not home or not away:
@@ -214,24 +219,28 @@ def derive_strengths_from_history(results_csv: Path, selected_teams: Iterable[st
         delta = k * margin_mult * (actual_home - expected_home)
         ratings[home] += delta
         ratings[away] -= delta
-        if home in wanted or away in wanted:
-            gf[home] += hs
-            ga[home] += a_s
-            games[home] += 1
-            gf[away] += a_s
-            ga[away] += hs
-            games[away] += 1
-    all_goal_rates = [gf[t] / games[t] for t in games if games[t] > 0]
-    avg_goals = sum(all_goal_rates) / len(all_goal_rates) if all_goal_rates else BASE_GOALS_PER_TEAM
+        if home in wanted:
+            recent_goals[home].append((match_date, hs, a_s))
+        if away in wanted:
+            recent_goals[away].append((match_date, a_s, hs))
+    rates: Dict[str, Tuple[float, float]] = {}
+    for team in wanted:
+        sample = sorted(recent_goals.get(team, []), key=lambda x: x[0], reverse=True)[:20]
+        if sample:
+            rates[team] = (
+                sum(gf_value for _, gf_value, _ in sample) / len(sample),
+                sum(ga_value for _, _, ga_value in sample) / len(sample),
+            )
+    avg_scored = sum(v[0] for v in rates.values()) / len(rates) if rates else BASE_GOALS_PER_TEAM
+    avg_conceded = sum(v[1] for v in rates.values()) / len(rates) if rates else BASE_GOALS_PER_TEAM
     strengths: Dict[str, TeamStrength] = {}
     for team in wanted:
-        played = games[team]
-        if played:
-            attack = max(0.45, min(1.8, (gf[team] / played) / avg_goals))
-            conceded_rate = max(0.2, ga[team] / played)
+        if team in rates:
+            scored_rate, conceded_rate = rates[team]
+            attack = max(0.65, min(1.45, scored_rate / max(0.2, avg_scored)))
             # Higher defence is better: teams conceding below the average receive
             # a multiplier above 1.0, and leaky defences fall below 1.0.
-            defence = max(0.45, min(1.8, avg_goals / conceded_rate))
+            defence = max(0.65, min(1.45, avg_conceded / max(0.2, conceded_rate)))
         else:
             attack, defence = 1.0, 1.0
         strengths[team] = TeamStrength(team=team, elo=round(ratings[team], 1), attack=attack, defence=defence, rating_source="derived_from_international_results")
@@ -241,16 +250,99 @@ def derive_strengths_from_history(results_csv: Path, selected_teams: Iterable[st
 def complete_strengths(project_root: Path, bracket: Sequence[MatchSpec]) -> Dict[str, TeamStrength]:
     selected = teams_in_bracket(bracket)
     loaded = load_team_strengths(project_root / "data" / "inputs" / "team_strength_ratings.csv")
+    derived = derive_strengths_from_history(
+        project_root / "data" / "raw" / "international_results.csv",
+        selected,
+        cutoff_date="2026-07-07",
+    )
     missing = [t for t in selected if t not in loaded]
     if missing:
-        derived = derive_strengths_from_history(project_root / "data" / "raw" / "international_results.csv", selected)
         for team in missing:
             loaded[team] = derived[team]
-        # Add derived attack/defence to loaded rating rows if ratings were provided without those fields.
-        for team in selected:
-            if team in loaded and (loaded[team].attack == 1.0 and loaded[team].defence == 1.0) and team in derived:
-                loaded[team] = TeamStrength(team, loaded[team].elo, derived[team].attack, derived[team].defence, loaded[team].rating_source)
+    # Add reproducible goal-strength estimates to dated Elo rows that do not
+    # explicitly provide attack and defence fields.
+    for team in selected:
+        if team in loaded and loaded[team].attack == 1.0 and loaded[team].defence == 1.0:
+            # Goal rates overlap with Elo and recent form, so shrink them 75%
+            # toward neutral instead of treating them as fully independent proof.
+            shrunk_attack = 1.0 + 0.25 * (derived[team].attack - 1.0)
+            shrunk_defence = 1.0 + 0.25 * (derived[team].defence - 1.0)
+            loaded[team] = TeamStrength(
+                team,
+                loaded[team].elo,
+                shrunk_attack,
+                shrunk_defence,
+                loaded[team].rating_source,
+            )
     return {team: loaded[team] for team in selected}
+
+
+def recent_form_adjustments(
+    results_csv: Path,
+    selected_teams: Iterable[str],
+    cutoff_date: str = "2026-07-07",
+    matches_per_team: int = 8,
+) -> Dict[str, float]:
+    """Return conservative Elo-point adjustments from recent results.
+
+    The latest match has the highest weight. Goal difference is clipped so one
+    large win cannot dominate. The final adjustment is capped at 35 Elo points.
+    """
+    wanted = set(selected_teams)
+    history: Dict[str, List[Tuple[str, float]]] = defaultdict(list)
+    for row in read_csv_rows(results_csv):
+        date = clean(row.get("date"))
+        if not date or date > cutoff_date:
+            continue
+        home, away = clean(row.get("home_team")), clean(row.get("away_team"))
+        if home not in wanted and away not in wanted:
+            continue
+        hs = safe_float(row.get("home_score"), None)  # type: ignore[arg-type]
+        aws = safe_float(row.get("away_score"), None)  # type: ignore[arg-type]
+        if hs is None or aws is None:
+            continue
+        gd = max(-3.0, min(3.0, hs - aws))
+        home_result = 1.0 if gd > 0 else 0.5 if gd == 0 else 0.0
+        away_result = 1.0 - home_result
+        history[home].append((date, home_result + 0.06 * gd))
+        history[away].append((date, away_result - 0.06 * gd))
+    adjustments: Dict[str, float] = {}
+    for team in wanted:
+        recent = sorted(history.get(team, []), key=lambda x: x[0], reverse=True)[:matches_per_team]
+        if not recent:
+            adjustments[team] = 0.0
+            continue
+        weights = [0.82 ** i for i in range(len(recent))]
+        score = sum(value * weight for (_, value), weight in zip(recent, weights)) / sum(weights)
+        adjustments[team] = round(max(-35.0, min(35.0, 50.0 * (score - 0.5))), 1)
+    return adjustments
+
+
+def load_player_adjustments(path: Path) -> Dict[str, float]:
+    adjustments: Dict[str, float] = {}
+    for row in read_csv_rows(path):
+        team = clean(row.get("team"))
+        value = safe_float(row.get("elo_adjustment"), 0.0)
+        if team:
+            adjustments[team] = max(-15.0, min(15.0, value))
+    return adjustments
+
+
+def adjust_strengths(
+    strengths: Mapping[str, TeamStrength],
+    adjustments: Mapping[str, float],
+    label: str,
+) -> Dict[str, TeamStrength]:
+    return {
+        team: TeamStrength(
+            team=s.team,
+            elo=s.elo + adjustments.get(team, 0.0),
+            attack=s.attack,
+            defence=s.defence,
+            rating_source=f"{s.rating_source} + {label}" if adjustments.get(team, 0.0) else s.rating_source,
+        )
+        for team, s in strengths.items()
+    }
 
 
 def expected_goals(team_a: str, team_b: str, strengths: Mapping[str, TeamStrength]) -> Tuple[float, float]:
@@ -293,7 +385,11 @@ def match_win_probability(team_a: str, team_b: str, strengths: Mapping[str, Team
             elif ga == gb:
                 draw += joint
     elo_edge = 1.0 / (1.0 + 10 ** ((strengths[team_b].elo - strengths[team_a].elo) / 400.0))
-    return min(0.995, max(0.005, win_a + draw * elo_edge))
+    raw_probability = win_a + draw * elo_edge
+    # Team-level data misses lineups, tactical matchups and knockout variance.
+    # Shrink the raw estimate toward 50% to avoid false precision.
+    calibrated_probability = 0.5 + 0.80 * (raw_probability - 0.5)
+    return min(0.95, max(0.05, calibrated_probability))
 
 
 def _resolve(side: str, winners: Mapping[str, str]) -> str:
@@ -438,11 +534,51 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     project_root = args.project_root.resolve()
     bracket, bracket_source, bracket_status = load_bracket_from_framework(project_root)
-    strengths = complete_strengths(project_root, bracket)
-    rows, metadata = run_simulation(bracket, strengths, simulations=args.simulations, seed=args.seed)
+    baseline_strengths = complete_strengths(project_root, bracket)
+    form_adjustment = recent_form_adjustments(
+        project_root / "data" / "raw" / "international_results.csv",
+        baseline_strengths,
+    )
+    form_strengths = adjust_strengths(baseline_strengths, form_adjustment, "recent form")
+    player_adjustment = load_player_adjustments(project_root / "data" / "inputs" / "player_adjustments.csv")
+    full_strengths = adjust_strengths(form_strengths, player_adjustment, "confirmed availability")
+
+    baseline_rows, baseline_meta = run_simulation(
+        bracket, baseline_strengths, simulations=args.simulations, seed=args.seed
+    )
+    form_rows, form_meta = run_simulation(
+        bracket, form_strengths, simulations=args.simulations, seed=args.seed
+    )
+    rows, metadata = run_simulation(
+        bracket, full_strengths, simulations=args.simulations, seed=args.seed
+    )
     out_dir = project_root / "outputs"
     write_csv(out_dir / "knockout_probabilities.csv", rows)
+    write_csv(out_dir / "baseline_probabilities.csv", baseline_rows)
+    write_csv(out_dir / "recent_form_probabilities.csv", form_rows)
+    ablation_rows = []
+    baseline_by_team = {row["team"]: row for row in baseline_rows}
+    form_by_team = {row["team"]: row for row in form_rows}
+    full_by_team = {row["team"]: row for row in rows}
+    for team in sorted(full_by_team, key=lambda t: float(full_by_team[t]["champion_pct"]), reverse=True):
+        ablation_rows.append({
+            "team": team,
+            "baseline_title_pct": baseline_by_team[team]["champion_pct"],
+            "with_recent_form_pct": form_by_team[team]["champion_pct"],
+            "with_player_availability_pct": full_by_team[team]["champion_pct"],
+            "recent_form_elo_adjustment": f"{form_adjustment.get(team, 0.0):.1f}",
+            "player_elo_adjustment": f"{player_adjustment.get(team, 0.0):.1f}",
+        })
+    write_csv(out_dir / "ablation_results.csv", ablation_rows)
     write_markdown(out_dir / "knockout_model_results.md", rows, metadata, bracket_source, bracket_status)
+    metadata = dict(metadata)
+    metadata["variants"] = {
+        "baseline": baseline_meta,
+        "recent_form": form_meta,
+        "recent_form_plus_player_availability": metadata.copy(),
+    }
+    metadata["recent_form_elo_adjustments"] = form_adjustment
+    metadata["player_elo_adjustments"] = player_adjustment
     write_run_metadata(out_dir / "knockout_model_run.json", metadata, bracket, bracket_source, bracket_status)
     print(f"Wrote {out_dir / 'knockout_probabilities.csv'}")
     print(f"Wrote {out_dir / 'knockout_model_results.md'}")

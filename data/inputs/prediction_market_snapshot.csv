@@ -1,0 +1,17 @@
+platform,team,probability_pct,price_basis,market_updated_at,accessed_at_utc,source_url
+Kalshi,France,33.85,midpoint of best yes bid and ask,2026-07-06T15:18:28.458787Z,2026-07-08T01:32:39+00:00,https://kalshi.com/markets/kxmenworldcup/mens-world-cup-winner/kxmenworldcup-26
+Kalshi,Argentina,18.95,midpoint of best yes bid and ask,2026-07-06T15:18:28.792436Z,2026-07-08T01:32:39+00:00,https://kalshi.com/markets/kxmenworldcup/mens-world-cup-winner/kxmenworldcup-26
+Kalshi,Spain,18.65,midpoint of best yes bid and ask,2026-07-06T15:18:28.659985Z,2026-07-08T01:32:39+00:00,https://kalshi.com/markets/kxmenworldcup/mens-world-cup-winner/kxmenworldcup-26
+Kalshi,England,15.85,midpoint of best yes bid and ask,2026-07-06T15:18:28.713748Z,2026-07-08T01:32:39+00:00,https://kalshi.com/markets/kxmenworldcup/mens-world-cup-winner/kxmenworldcup-26
+Kalshi,Norway,6.25,midpoint of best yes bid and ask,2026-07-06T15:18:30.049934Z,2026-07-08T01:32:39+00:00,https://kalshi.com/markets/kxmenworldcup/mens-world-cup-winner/kxmenworldcup-26
+Kalshi,Morocco,3.05,midpoint of best yes bid and ask,2026-07-06T15:18:29.718947Z,2026-07-08T01:32:39+00:00,https://kalshi.com/markets/kxmenworldcup/mens-world-cup-winner/kxmenworldcup-26
+Kalshi,Belgium,2.55,midpoint of best yes bid and ask,2026-07-06T15:18:29.321766Z,2026-07-08T01:32:39+00:00,https://kalshi.com/markets/kxmenworldcup/mens-world-cup-winner/kxmenworldcup-26
+Kalshi,Switzerland,2.15,midpoint of best yes bid and ask,2026-07-06T15:18:29.888762Z,2026-07-08T01:32:39+00:00,https://kalshi.com/markets/kxmenworldcup/mens-world-cup-winner/kxmenworldcup-26
+Polymarket,France,33.35,last displayed outcome price,2026-07-08T01:29:42.480031Z,2026-07-08T01:32:39+00:00,https://polymarket.com/event/world-cup-winner
+Polymarket,Spain,18.55,last displayed outcome price,2026-07-08T01:29:42.480031Z,2026-07-08T01:32:39+00:00,https://polymarket.com/event/world-cup-winner
+Polymarket,Argentina,18.45,last displayed outcome price,2026-07-08T01:29:42.480031Z,2026-07-08T01:32:39+00:00,https://polymarket.com/event/world-cup-winner
+Polymarket,England,15.85,last displayed outcome price,2026-07-08T01:29:42.480031Z,2026-07-08T01:32:39+00:00,https://polymarket.com/event/world-cup-winner
+Polymarket,Norway,6.05,last displayed outcome price,2026-07-08T01:29:42.480031Z,2026-07-08T01:32:39+00:00,https://polymarket.com/event/world-cup-winner
+Polymarket,Morocco,2.95,last displayed outcome price,2026-07-08T01:29:42.480031Z,2026-07-08T01:32:39+00:00,https://polymarket.com/event/world-cup-winner
+Polymarket,Belgium,2.45,last displayed outcome price,2026-07-08T01:29:42.480031Z,2026-07-08T01:32:39+00:00,https://polymarket.com/event/world-cup-winner
+Polymarket,Switzerland,2.25,last displayed outcome price,2026-07-08T01:29:42.480031Z,2026-07-08T01:32:39+00:00,https://polymarket.com/event/world-cup-winner

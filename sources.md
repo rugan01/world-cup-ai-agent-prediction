@@ -1,8 +1,8 @@
-# World Cup AI Prediction — source log
+# World Cup AI Prediction source log
 
-Access date for this source framework: 2026-07-06 (Asia/Kolkata).
+Publication snapshot date: 2026-07-08 (Asia/Kolkata).
 
-Important publication gate: final publication cannot happen until the 2026 World Cup bracket is refreshed after the Round of 16 is complete. The knockout inputs in `data/inputs/round_of_16_results.csv` and `data/inputs/quarter_final_matchups.csv` are placeholders/schema until official results are available and rechecked.
+The Round of 16 publication gate is complete. All eight results and four quarterfinal fixtures are recorded in the input CSVs with source URLs and access timestamps.
 
 ## Source policy
 
@@ -21,23 +21,27 @@ Important publication gate: final publication cannot happen until the 2026 World
 | international-results | Open international match results dataset by martj42 | https://github.com/martj42/international_results and raw CSV https://raw.githubusercontent.com/martj42/international_results/master/results.csv | 2026-07-06 | GitHub API reported repository license as CC0 1.0 Universal. Good for historical match outcomes and model backtesting. | Run `python3 scripts/refresh_worldcup_sources.py` to redownload latest raw CSV. |
 | world-football-elo | World Football Elo Ratings | https://www.eloratings.net/ | 2026-07-06 | Public rating site. Use as reputable Elo reference/citation and/or manually snapshotted ratings with date. Confirm reuse terms before reproducing large tables. | Capture a dated snapshot before model rerun; record `rating_date` in `team_strength_ratings.csv`. |
 | openfootball-worldcup | OpenFootball World Cup datasets | https://github.com/openfootball/worldcup | 2026-07-06 | GitHub API reported repository license as CC0 1.0 Universal. Useful fallback/cross-check for historical World Cup data. | Optional cross-check; not the source of truth for 2026 live scores. |
+| polymarket-world-cup | Independent title probability benchmark | https://polymarket.com/event/world-cup-winner | 2026-07-08 | Public displayed market prices. Benchmark only and not a model input. | Refresh immediately before publication. |
+| kalshi-world-cup | Independent title probability benchmark | https://kalshi.com/markets/kxmenworldcup/mens-world-cup-winner/kxmenworldcup-26 | 2026-07-08 | Public bid and ask prices. Benchmark only and not a model input. | Refresh immediately before publication. |
 
 ## Input files in this framework
 
 - `data/raw/international_results.csv` — raw historical match results downloaded from martj42/international_results.
 - `data/raw/source_status.json` — latest HTTP/status metadata captured by refresh script.
 - `data/inputs/match_results_schema.json` — documented schema for official 2026 match-result ingestion.
-- `data/inputs/round_of_16_results.csv` — placeholder/table to fill after all Round-of-16 matches are final.
-- `data/inputs/quarter_final_matchups.csv` — placeholder/table for derived quarter-final matchups.
+- `data/inputs/round_of_16_results.csv` — verified completed Round of 16 results.
+- `data/inputs/quarter_final_matchups.csv` — verified quarterfinal bracket.
 - `data/inputs/team_strength_ratings.csv` — machine-readable rating snapshot schema for Elo/open rating inputs.
+- `data/inputs/prediction_market_snapshot.csv` — dated independent market prices.
+- `data/inputs/player_adjustments.csv` — confirmed bounded availability inputs.
 
 ## Refresh checklist
 
 1. Run `python3 scripts/refresh_worldcup_sources.py` from this folder.
-2. Open FIFA match centre and confirm every Round-of-16 fixture has status `final` before using the bracket.
-3. Update `data/inputs/round_of_16_results.csv` with official FIFA match IDs/URLs, teams, scores, extra-time/penalty notes, and winner.
-4. Derive `data/inputs/quarter_final_matchups.csv` only from the official winners, not from predicted winners.
+2. Open FIFA match centre and confirm every relevant fixture has the expected status.
+3. Update completed result inputs with scores, extra time or penalty notes, winner and access time.
+4. Derive the next bracket only from verified winners, never predicted winners.
 5. Refresh `data/inputs/team_strength_ratings.csv` from the chosen rating source and record `rating_source`, `rating_date`, `source_url`, and any manual notes.
 6. Rerun the prediction notebook/script only after the above inputs are updated.
-7. Before 2026-07-09, perform a final source-log review: URLs still load, source dates are current, bracket rows match FIFA, and article draft states the model is not using proprietary Opta data.
-8. Do not publish until this checklist is complete after the Round of 16 is complete.
+7. Refresh both market benchmarks without feeding them into the model.
+8. Confirm the public copy states the data cutoff, limitations and lack of proprietary Opta data.

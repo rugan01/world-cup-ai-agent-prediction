@@ -95,6 +95,28 @@ class KnockoutModelTests(unittest.TestCase):
             self.assertEqual(bracket[0].team_a, "Alpha")
             self.assertEqual(bracket[0].stage, "quarter_final")
 
+    def test_recent_form_ignores_results_after_cutoff(self):
+        with tempfile.TemporaryDirectory() as td:
+            results = Path(td) / "results.csv"
+            results.write_text(
+                "date,home_team,away_team,home_score,away_score,tournament,city,country,neutral\n"
+                "2026-07-07,Alpha,Beta,1,0,FIFA World Cup,X,X,TRUE\n"
+                "2026-07-08,Alpha,Beta,0,9,FIFA World Cup,X,X,TRUE\n"
+            )
+            adjustments = km.recent_form_adjustments(results, ["Alpha", "Beta"], cutoff_date="2026-07-07")
+            self.assertGreater(adjustments["Alpha"], 0)
+            self.assertLess(adjustments["Beta"], 0)
+
+    def test_publication_bracket_contains_only_quarterfinalists(self):
+        root = Path(__file__).resolve().parents[1]
+        bracket = km.load_knockout_bracket(root / "data" / "inputs" / "quarter_final_matchups.csv")
+        self.assertEqual(
+            set(km.teams_in_bracket(bracket)),
+            {"France", "Morocco", "Spain", "Belgium", "Norway", "England", "Argentina", "Switzerland"},
+        )
+        self.assertNotIn("Portugal", km.teams_in_bracket(bracket))
+        self.assertNotIn("Colombia", km.teams_in_bracket(bracket))
+
 
 if __name__ == "__main__":
     unittest.main()

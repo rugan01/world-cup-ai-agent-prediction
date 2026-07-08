@@ -1,0 +1,94 @@
+{
+  "simulations": 100000,
+  "seed": 20260708,
+  "teams": 8,
+  "matches": 7,
+  "generated_at_utc": "2026-07-08T01:47:25+00:00",
+  "variants": {
+    "baseline": {
+      "simulations": 100000,
+      "seed": 20260708,
+      "teams": 8,
+      "matches": 7,
+      "generated_at_utc": "2026-07-08T01:47:24+00:00"
+    },
+    "recent_form": {
+      "simulations": 100000,
+      "seed": 20260708,
+      "teams": 8,
+      "matches": 7,
+      "generated_at_utc": "2026-07-08T01:47:25+00:00"
+    },
+    "recent_form_plus_player_availability": {
+      "simulations": 100000,
+      "seed": 20260708,
+      "teams": 8,
+      "matches": 7,
+      "generated_at_utc": "2026-07-08T01:47:25+00:00"
+    }
+  },
+  "recent_form_elo_adjustments": {
+    "Norway": 15.5,
+    "England": 22.6,
+    "Switzerland": 16.6,
+    "Belgium": 23.0,
+    "Morocco": 20.2,
+    "France": 27.7,
+    "Argentina": 30.5,
+    "Spain": 23.7
+  },
+  "player_elo_adjustments": {
+    "England": -8.0
+  },
+  "bracket_source": "/Users/rugan/Documents/New project/Public Profile/World Cup AI Prediction/data/inputs/quarter_final_matchups.csv",
+  "bracket_status": "official_or_user_filled",
+  "bracket": [
+    {
+      "match_id": "QF1",
+      "stage": "quarter_final",
+      "team_a": "France",
+      "team_b": "Morocco"
+    },
+    {
+      "match_id": "QF2",
+      "stage": "quarter_final",
+      "team_a": "Spain",
+      "team_b": "Belgium"
+    },
+    {
+      "match_id": "QF3",
+      "stage": "quarter_final",
+      "team_a": "Norway",
+      "team_b": "England"
+    },
+    {
+      "match_id": "QF4",
+      "stage": "quarter_final",
+      "team_a": "Argentina",
+      "team_b": "Switzerland"
+    },
+    {
+      "match_id": "SF1",
+      "stage": "semi_final",
+      "team_a": "W_QF1",
+      "team_b": "W_QF2"
+    },
+    {
+      "match_id": "SF2",
+      "stage": "semi_final",
+      "team_a": "W_QF3",
+      "team_b": "W_QF4"
+    },
+    {
+      "match_id": "F1",
+      "stage": "final",
+      "team_a": "W_SF1",
+      "team_b": "W_SF2"
+    }
+  ],
+  "assumptions": [
+    "Pairwise match probabilities combine Elo-style team strength with Poisson goal-strength estimates.",
+    "Extra-time/penalty outcomes are approximated by Elo edge when regulation score model is tied.",
+    "Outputs are uncertainty estimates, not predictions with certainty or betting recommendations."
+  ]
+}

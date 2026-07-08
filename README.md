@@ -22,10 +22,12 @@ It is an educational working model intended to make its assumptions inspectable.
 The reproducible engine lives in `scripts/knockout_model.py`.
 `run_prediction.py` is its command-line entry point.
 
-The baseline combines:
+The model combines:
 
-- an Elo-style team-strength prior;
-- simple attack and defence multipliers derived from open historical results;
+- a dated World Football Elo prior;
+- shrunk attack and defence multipliers derived from open historical results;
+- a capped recent form adjustment;
+- a bounded confirmed player availability layer;
 - Poisson goal distributions for match-level probabilities;
 - seeded Monte Carlo simulation of the knockout bracket.
 
@@ -35,8 +37,10 @@ The repository uses Python's standard library only.
 
 ```bash
 python3 scripts/refresh_worldcup_sources.py
-python3 -m unittest tests/test_knockout_model.py -v
-python3 run_prediction.py --simulations 50000 --seed 20260706
+python3 scripts/refresh_market_benchmarks.py
+python3 -m unittest discover -s tests -v
+python3 run_prediction.py --simulations 100000 --seed 20260708
+python3 scripts/build_market_comparison.py
 ```
 
 Generated files are written under `outputs/`.
@@ -85,11 +89,20 @@ information.
 - Small probability differences should be treated as noise.
 - One tournament cannot establish predictive accuracy.
 
-## Status
+## Current result
 
-The modelling framework and tests are available. The repository will receive a
-dated result snapshot and LinkedIn carousel only after the relevant knockout
-bracket has been verified and the model has been rerun.
+The Round of 16 bracket was verified on 8 July 2026. The 100,000 run gives
+Argentina 31.28%, Spain 28.98%, France 21.52% and England 11.73% to win the title.
+Polymarket and Kalshi instead place France near 34%. The disagreement is retained
+as an independent diagnostic rather than used to tune the model.
+
+See `prediction-results.md`, `outputs/market_comparison.csv` and the carousel for
+the complete dated readout.
+
+- [Final LinkedIn carousel PDF](carousel/FIFA-World-Cup-AI-Agent-Model-Quarterfinals.pdf)
+- [Editable carousel PowerPoint](carousel/FIFA-World-Cup-AI-Agent-Model-Quarterfinals.pptx)
+- [Full model probabilities](outputs/knockout_probabilities.csv)
+- [Model versus market comparison](outputs/market_comparison.csv)
 
 ## Disclaimer
 

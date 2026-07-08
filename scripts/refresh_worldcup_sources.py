@@ -87,8 +87,8 @@ def main() -> int:
 
     status["international_results_summary"] = summarize_international_results(RAW / "international_results.csv")
     status["publication_gate"] = (
-        "Do not publish final prediction until FIFA official Round-of-16 results are final "
-        "and data/inputs/round_of_16_results.csv plus quarter_final_matchups.csv are refreshed."
+        "Before publication, verify that all completed results and the current bracket in "
+        "data/inputs match FIFA, then rerun tests and the simulation with a recorded cutoff."
     )
     status_path = RAW / "source_status.json"
     status_path.write_text(json.dumps(status, indent=2, sort_keys=True), encoding="utf-8")

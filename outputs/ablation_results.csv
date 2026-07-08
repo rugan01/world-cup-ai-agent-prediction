@@ -1,0 +1,9 @@
+team,baseline_title_pct,with_recent_form_pct,with_player_availability_pct,recent_form_elo_adjustment,player_elo_adjustment
+Argentina,29.53,30.84,31.28,30.5,0.0
+Spain,29.56,28.84,28.98,23.7,0.0
+France,21.06,21.38,21.52,27.7,0.0
+England,12.91,12.62,11.73,22.6,-8.0
+Norway,2.39,2.09,2.17,15.5,0.0
+Belgium,1.75,1.69,1.71,23.0,0.0
+Switzerland,1.48,1.32,1.35,16.6,0.0
+Morocco,1.32,1.22,1.25,20.2,0.0

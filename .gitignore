@@ -19,6 +19,19 @@ crowd-narrative.md
 methodology.md
 outputs/
 
+# Verified quarterfinal publication package
+!world-cup-title-probabilities.png
+!prediction-results.md
+!player-impact-notes.md
+!crowd-narrative.md
+!methodology.md
+!outputs/
+!outputs/**
+!carousel/
+carousel/*
+!carousel/FIFA-World-Cup-AI-Agent-Model-Quarterfinals.pdf
+!carousel/FIFA-World-Cup-AI-Agent-Model-Quarterfinals.pptx
+
 # Downloaded source cache; reproduce it with the refresh script
 data/raw/international_results.csv
 data/raw/source_status.json

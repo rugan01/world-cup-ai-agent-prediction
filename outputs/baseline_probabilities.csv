@@ -1,0 +1,9 @@
+team,elo,attack_strength,defence_strength,rating_source,reach_qf_pct,reach_sf_pct,reach_final_pct,champion_pct
+Spain,2177.0,1.008,0.976,World Football Elo Ratings,100.00,80.24,49.70,29.56
+Argentina,2156.0,0.983,1.099,World Football Elo Ratings,100.00,80.40,54.13,29.53
+France,2143.0,0.998,0.952,World Football Elo Ratings,100.00,78.63,39.25,21.06
+England,2076.0,0.983,1.113,World Football Elo Ratings,100.00,68.58,30.31,12.91
+Norway,1972.0,1.053,0.952,World Football Elo Ratings,100.00,31.42,9.15,2.39
+Belgium,1961.0,1.043,0.952,World Football Elo Ratings,100.00,19.76,6.05,1.75
+Switzerland,1949.0,0.973,0.964,World Football Elo Ratings,100.00,19.60,6.42,1.48
+Morocco,1921.0,0.958,1.113,World Football Elo Ratings,100.00,21.37,5.00,1.32
